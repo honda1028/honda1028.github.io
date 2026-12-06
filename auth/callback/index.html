@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regen Monster - 認可コード</title>
+<style>
+  body { font-family: -apple-system, sans-serif; background: #10131a; color: #e8eaf0;
+         display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+  .card { max-width: 92vw; text-align: center; padding: 24px; }
+  h1 { font-size: 20px; margin-bottom: 8px; }
+  p { color: #aab; font-size: 14px; line-height: 1.6; }
+  .code { font-family: monospace; font-size: 13px; word-break: break-all; background: #1c2130;
+          border: 1px solid #39415a; border-radius: 10px; padding: 14px; margin: 16px 0; text-align: left; }
+  button { background: #2f6fed; color: #fff; border: 0; border-radius: 8px;
+           padding: 12px 22px; font-size: 15px; cursor: pointer; }
+  .err { color: #ff8080; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Regen Monster</h1>
+  <div id="main">
+    <p>認可コードを発行しました。<br>下のコードをコピーして、PCのスクリプトに貼り付けてください。</p>
+    <div class="code" id="code">(読み取り中)</div>
+    <button id="copy">コードをコピー</button>
+  </div>
+  <p class="err" id="err"></p>
+</div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var code = q.get('code');
+  var error = q.get('error');
+  if (error) {
+    document.getElementById('main').style.display = 'none';
+    document.getElementById('err').textContent = 'エラー: ' + error + ' / ' + (q.get('error_description') || '');
+  } else if (code) {
+    document.getElementById('code').textContent = code;
+    document.getElementById('copy').addEventListener('click', function () {
+      navigator.clipboard.writeText(code).then(function () {
+        document.getElementById('copy').textContent = 'コピーしました';
+      });
+    });
+  } else {
+    document.getElementById('main').style.display = 'none';
+    document.getElementById('err').textContent = 'コードが見つかりませんでした。認可フローから開き直してください。';
+  }
+</script>
+</body>
+</html>

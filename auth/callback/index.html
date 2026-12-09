@@ -12,8 +12,9 @@
   p { color: #aab; font-size: 14px; line-height: 1.6; }
   .code { font-family: monospace; font-size: 13px; word-break: break-all; background: #1c2130;
           border: 1px solid #39415a; border-radius: 10px; padding: 14px; margin: 16px 0; text-align: left; }
-  button { background: #2f6fed; color: #fff; border: 0; border-radius: 8px;
-           padding: 12px 22px; font-size: 15px; cursor: pointer; }
+  button, a.btn { background: #2f6fed; color: #fff; border: 0; border-radius: 8px;
+           padding: 12px 22px; font-size: 15px; cursor: pointer; text-decoration: none; display: inline-block; }
+  .sub { margin-top: 28px; border-top: 1px solid #2a3049; padding-top: 18px; }
   .err { color: #ff8080; }
 </style>
 </head>
@@ -21,9 +22,13 @@
 <div class="card">
   <h1>Regen Monster</h1>
   <div id="main">
-    <p>認可コードを発行しました。<br>下のコードをコピーして、PCのスクリプトに貼り付けてください。</p>
-    <div class="code" id="code">(読み取り中)</div>
-    <button id="copy">コードをコピー</button>
+    <p>認可が完了しました。<br>アプリに戻って連携を続けます。</p>
+    <p><a class="btn" id="openapp" href="#">アプリに戻る</a></p>
+    <div class="sub">
+      <p>アプリに戻らない場合は、下のコードをコピーして<br>PCのスクリプトに貼り付けてください。</p>
+      <div class="code" id="code">(読み取り中)</div>
+      <button id="copy">コードをコピー</button>
+    </div>
   </div>
   <p class="err" id="err"></p>
 </div>
@@ -35,12 +40,17 @@
     document.getElementById('main').style.display = 'none';
     document.getElementById('err').textContent = 'エラー: ' + error + ' / ' + (q.get('error_description') || '');
   } else if (code) {
+    var appUrl = 'regenmonster://auth/callback' + location.search;
+    document.getElementById('openapp').setAttribute('href', appUrl);
     document.getElementById('code').textContent = code;
     document.getElementById('copy').addEventListener('click', function () {
       navigator.clipboard.writeText(code).then(function () {
         document.getElementById('copy').textContent = 'コピーしました';
       });
     });
+    // アプリ内ブラウザ（ASWebAuthenticationSession）経由なら、スキームへの
+    // リダイレクトでセッションが完了しコードがアプリへ渡る。
+    setTimeout(function () { location.replace(appUrl); }, 600);
   } else {
     document.getElementById('main').style.display = 'none';
     document.getElementById('err').textContent = 'コードが見つかりませんでした。認可フローから開き直してください。';
